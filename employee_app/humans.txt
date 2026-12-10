@@ -1,0 +1,17 @@
+# Employee App
+# Flask + SQLite Employee Management System
+
+## Contributors
+
+ developed by gnarendran352-hash
+
+## Technical Details
+
+- Framework: Flask
+- Database: SQLite
+- Template Engine: Jinja2
+- Styling: CSS3
+
+## License
+
+MIT License
