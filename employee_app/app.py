@@ -1,11 +1,26 @@
 
 import os
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, flash
+import time
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from config import Config
 
 app = Flask(__name__)
 app.config.from_object(Config)
+app.secret_key = app.config['SECRET_KEY']
+
+# Request timing middleware
+@app.before_request
+def before_request():
+    request.start_time = time.time()
+
+@app.after_request
+def after_request(response):
+    if hasattr(request, 'start_time'):
+        elapsed = time.time() - request.start_time
+        response.headers['X-Response-Time'] = f"{elapsed:.3f}s"
+    return response
+
 app.secret_key = app.config['SECRET_KEY']
 
 # Database path from config
