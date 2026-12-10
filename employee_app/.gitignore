@@ -1,0 +1,10 @@
+# Flask artifacts
+*.pyc
+__pycache__/
+instance/
+
+# Database
+database.db
+
+# Environment variables
+.env

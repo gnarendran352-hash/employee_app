@@ -1,13 +1,14 @@
 
-from flask import Flask, render_template, request, redirect, url_for, flash
-import sqlite3
 import os
+from flask import Flask, render_template, request, redirect, url_for, flash
+from config import Config
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key"  # replace in production
+app.config.from_object(Config)
+app.secret_key = app.config['SECRET_KEY']
 
-# Database path
-DB_PATH = os.path.join(os.path.dirname(__file__), "database.db")
+# Database path from config
+DB_PATH = app.config['DB_PATH']
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
@@ -128,4 +129,4 @@ def delete_employee(emp_id):
 
 if __name__ == "__main__":
     # host=0.0.0.0 allows access via ngrok or LAN
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=debug_mode)
