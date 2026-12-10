@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sitemap - Employee App{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Sitemap</h1>
+  <p>Available pages on this site:</p>
+  <ul>
+    {% for link in links %}
+      <li><a href="{{ link }}">{{ link.split('//')[1].split('/')[0] }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

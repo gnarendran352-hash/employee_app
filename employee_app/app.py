@@ -39,6 +39,16 @@ def method_not_allowed_error(error):
 def about():
     return render_template("about.html")
 
+@app.route("/sitemap")
+def sitemap():
+    links = [
+        url_for('home', _external=True),
+        url_for('list_employees', _external=True),
+        url_for('about', _external=True),
+        url_for('add_employee', _external=True),
+    ]
+    return render_template('sitemap.html', links=links)
+
 app.secret_key = app.config['SECRET_KEY']
 
 # Database path from config
