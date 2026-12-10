@@ -1,0 +1,131 @@
+
+from flask import Flask, render_template, request, redirect, url_for, flash
+import sqlite3
+import os
+
+app = Flask(__name__)
+app.secret_key = "dev-secret-key"  # replace in production
+
+# Database path
+DB_PATH = os.path.join(os.path.dirname(__file__), "database.db")
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    conn = get_db()
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS employees (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            job_name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            salary REAL NOT NULL
+        )"""
+    )
+    conn.commit()
+    conn.close()
+
+# Create table on startup (database file will be created when first used)
+init_db()
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/employees")
+def list_employees():
+    conn = get_db()
+    employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
+    conn.close()
+    return render_template("view_employees.html", employees=employees)
+
+@app.route("/employees/add", methods=["GET", "POST"])
+def add_employee():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        job_name = request.form.get("job_name", "").strip()
+        email = request.form.get("email", "").strip()
+        salary = request.form.get("salary", "").strip()
+
+        if not (name and job_name and email and salary):
+            flash("All fields are required.", "danger")
+            return redirect(url_for("add_employee"))
+
+        try:
+            salary_val = float(salary)
+        except ValueError:
+            flash("Salary must be a number.", "danger")
+            return redirect(url_for("add_employee"))
+
+        try:
+            conn = get_db()
+            conn.execute(
+                "INSERT INTO employees (name, job_name, email, salary) VALUES (?, ?, ?, ?)",
+                (name, job_name, email, salary_val),
+            )
+            conn.commit()
+            conn.close()
+            flash("Employee added successfully!", "success")
+            return redirect(url_for("list_employees"))
+        except sqlite3.IntegrityError:
+            flash("Email must be unique.", "danger")
+            return redirect(url_for("add_employee"))
+
+    return render_template("add_employee.html")
+
+@app.route("/employees/<int:emp_id>/edit", methods=["GET", "POST"])
+def edit_employee(emp_id):
+    conn = get_db()
+    employee = conn.execute("SELECT * FROM employees WHERE id = ?", (emp_id,)).fetchone()
+
+    if not employee:
+        conn.close()
+        flash("Employee not found.", "warning")
+        return redirect(url_for("list_employees"))
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        job_name = request.form.get("job_name", "").strip()
+        email = request.form.get("email", "").strip()
+        salary = request.form.get("salary", "").strip()
+
+        if not (name and job_name and email and salary):
+            flash("All fields are required.", "danger")
+            return redirect(url_for("edit_employee", emp_id=emp_id))
+
+        try:
+            salary_val = float(salary)
+        except ValueError:
+            flash("Salary must be a number.", "danger")
+            return redirect(url_for("edit_employee", emp_id=emp_id))
+
+        try:
+            conn.execute(
+                "UPDATE employees SET name=?, job_name=?, email=?, salary=? WHERE id=?",
+                (name, job_name, email, salary_val, emp_id),
+            )
+            conn.commit()
+            flash("Employee updated!", "success")
+            return redirect(url_for("list_employees"))
+        except sqlite3.IntegrityError:
+            flash("Email must be unique.", "danger")
+            return redirect(url_for("edit_employee", emp_id=emp_id))
+
+    conn.close()
+    return render_template("edit_employee.html", employee=employee)
+
+@app.route("/employees/<int:emp_id>/delete", methods=["POST"])
+def delete_employee(emp_id):
+    conn = get_db()
+    conn.execute("DELETE FROM employees WHERE id = ?", (emp_id,))
+    conn.commit()
+    conn.close()
+    flash("Employee deleted.", "info")
+    return redirect(url_for("list_employees"))
+
+if __name__ == "__main__":
+    # host=0.0.0.0 allows access via ngrok or LAN
+    app.run(host="0.0.0.0", port=5000, debug=True)

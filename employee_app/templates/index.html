@@ -1,0 +1,11 @@
+
+{% extends "base.html" %}
+{% block title %}Home - Employee App{% endblock %}
+{% block content %}
+  <h1>Welcome 👋</h1>
+  <p>This is a simple Employee Record Management System (Flask + SQLite).</p>
+  <p>
+    <a class="btn" href="{{ url_for('list_employees') }}">View Employees</a>
+    <a class="btn outline" href="{{ url_for('add_employee') }}">Add Employee</a>
+  </p>
+{% endblock %}

@@ -1,0 +1,13 @@
+
+{% extends "base.html" %}
+{% block title %}Edit Employee - Employee App{% endblock %}
+{% block content %}
+  <h1>Edit Employee</h1>
+  <form method="POST" class="form">
+    <label>Name<input type="text" name="name" value="{{ employee.name }}" required></label>
+    <label>Job Name<input type="text" name="job_name" value="{{ employee.job_name }}" required></label>
+    <label>Email<input type="email" name="email" value="{{ employee.email }}" required></label>
+    <label>Salary<input type="number" name="salary" step="0.01" value="{{ employee.salary }}" required></label>
+    <button class="btn" type="submit">Update</button>
+  </form>
+{% endblock %}
