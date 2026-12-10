@@ -21,6 +21,24 @@ def after_request(response):
         response.headers['X-Response-Time'] = f"{elapsed:.3f}s"
     return response
 
+# Error handlers
+@app.errorhandler(404)
+def not_found_error(error):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return render_template('500.html'), 500
+
+# Database error handler
+@app.errorhandler(405)
+def method_not_allowed_error(error):
+    return jsonify({'error': 'Method not allowed'}), 405
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
 app.secret_key = app.config['SECRET_KEY']
 
 # Database path from config
