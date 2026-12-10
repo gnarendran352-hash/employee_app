@@ -49,6 +49,12 @@ def sitemap():
     ]
     return render_template('sitemap.html', links=links)
 
+# Flask debug toolbar configuration
+if app.debug:
+    from flask_debugtoolbar import DebugToolbarExtension
+    app.config['DEBUG_TB_INTERCEPT_REDIRECTS'] = False
+    toolbar = DebugToolbarExtension(app)
+
 app.secret_key = app.config['SECRET_KEY']
 
 # Database path from config
