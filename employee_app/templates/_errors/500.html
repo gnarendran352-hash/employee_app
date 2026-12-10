@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}500 - Internal Server Error{% endblock %}
+{% block content %}
+<div class="flash-item danger">
+  <h1>500 - Internal Server Error</h1>
+  <p>There was an error processing your request.</p>
+  <a href="{{ url_for('home') }}" class="btn">Go Home</a>
+  <a href="{{ url_for('list_employees') }}" class="btn outline">View Employees</a>
+</div>
+{% endblock %}
