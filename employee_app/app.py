@@ -39,10 +39,17 @@ def home():
 
 @app.route("/employees")
 def list_employees():
+    query = request.args.get("query", "")
     conn = get_db()
-    employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
+    if query:
+        employees = conn.execute(
+            "SELECT * FROM employees WHERE name LIKE ? OR job_name LIKE ? ORDER BY id DESC",
+            (f"%{query}%", f"%{query}%"),
+        ).fetchall()
+    else:
+        employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template("view_employees.html", employees=employees)
+    return render_template("view_employees.html", employees=employees, query=query)
 
 @app.route("/employees/add", methods=["GET", "POST"])
 def add_employee():

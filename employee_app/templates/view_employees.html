@@ -3,6 +3,18 @@
 {% block title %}Employees - Employee App{% endblock %}
 {% block content %}
   <h1>Employees</h1>
+
+  {% if query %}
+    <p class="mb-3">Showing results for "<strong>{{ query }}</strong>" (<em>{{ employees|length }}</em> found)</p>
+  {% endif %}
+
+  <div class="mb-3">
+    <form method="GET" class="search-form">
+      <input type="text" name="query" value="{{ query }}" placeholder="Search by name or job title..." aria-label="Search employees">
+      <button class="btn small outline" type="submit">Search</button>
+    </form>
+  </div>
+
   {% if employees|length == 0 %}
     <p>No employees yet. <a href="{{ url_for('add_employee') }}">Add one</a>.</p>
   {% else %}
