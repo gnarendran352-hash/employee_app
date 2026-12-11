@@ -211,7 +211,7 @@ def api_list_employees():
 
 @app.route("/api/employees/<int:emp_id>", methods=["GET"])
 def api_get_employee(emp_id):
-    """API endpoint to get a single employee"""
+    """API endpoint to get a single employee by ID as JSON"""
     conn = get_db()
     employee = conn.execute("SELECT * FROM employees WHERE id = ?", (emp_id,)).fetchone()
     conn.close()
