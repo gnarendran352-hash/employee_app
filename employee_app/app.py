@@ -106,6 +106,7 @@ def list_employees():
 
 @app.route("/employees/add", methods=["GET", "POST"])
 def add_employee():
+    """Add new employee via form submission"""
     if request.method == "POST":
         name = request.form.get("name", "").strip()
         job_name = request.form.get("job_name", "").strip()
