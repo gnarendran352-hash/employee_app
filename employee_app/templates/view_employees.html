@@ -18,34 +18,36 @@
   {% if employees|length == 0 %}
     <p>No employees yet. <a href="{{ url_for('add_employee') }}">Add one</a>.</p>
   {% else %}
-    <table class="table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Job Name</th>
-          <th>Email</th>
-          <th>Salary</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for emp in employees %}
-        <tr>
-          <td>{{ emp.id }}</td>
-          <td>{{ emp.name }}</td>
-          <td>{{ emp.job_name }}</td>
-          <td>{{ emp.email }}</td>
-          <td>{{ "%.2f"|format(emp.salary) }}</td>
-          <td class="actions">
-            <a class="btn small" href="{{ url_for('edit_employee', emp_id=emp.id) }}">Edit</a>
-            <form action="{{ url_for('delete_employee', emp_id=emp.id) }}" method="post" onsubmit="return confirm('Delete this employee?');">
-              <button class="btn small danger" type="submit">Delete</button>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Job Title</th>
+            <th>Email</th>
+            <th>Salary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for emp in employees %}
+          <tr>
+            <td>{{ emp.id }}</td>
+            <td>{{ emp.name }}</td>
+            <td>{{ emp.job_name }}</td>
+            <td>{{ emp.email }}</td>
+            <td>${{ "%.2f"|format(emp.salary) }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_employee', emp_id=emp.id) }}">Edit</a>
+              <form action="{{ url_for('delete_employee', emp_id=emp.id) }}" method="post" onsubmit="return confirm('Delete this employee?');">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% endif %}
 {% endblock %}

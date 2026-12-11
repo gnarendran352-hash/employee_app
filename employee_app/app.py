@@ -184,6 +184,113 @@ def delete_employee(emp_id):
     flash("Employee deleted.", "info")
     return redirect(url_for("list_employees"))
 
+# API endpoints
+@app.route("/api/employees", methods=["GET"])
+def api_list_employees():
+    """API endpoint to list all employees"""
+    conn = get_db()
+    employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
+    conn.close()
+    output = []
+    for emp in employees:
+        output.append({
+            "id": emp["id"],
+            "name": emp["name"],
+            "job_name": emp["job_name"],
+            "email": emp["email"],
+            "salary": emp["salary"]
+        })
+    return jsonify({"employees": output})
+
+@app.route("/api/employees/<int:emp_id>", methods=["GET"])
+def api_get_employee(emp_id):
+    """API endpoint to get a single employee"""
+    conn = get_db()
+    employee = conn.execute("SELECT * FROM employees WHERE id = ?", (emp_id,)).fetchone()
+    conn.close()
+    if employee is None:
+        return jsonify({"error": "Employee not found"}), 404
+    return jsonify({
+        "id": employee["id"],
+        "name": employee["name"],
+        "job_name": employee["job_name"],
+        "email": employee["email"],
+        "salary": employee["salary"]
+    })
+
+@app.route("/api/employees", methods=["POST"])
+def api_add_employee():
+    """API endpoint to add a new employee"""
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "No data provided"}), 400
+
+    name = data.get("name", "").strip()
+    job_name = data.get("job_name", "").strip()
+    email = data.get("email", "").strip()
+    salary = data.get("salary", "")
+
+    if not (name and job_name and email and salary):
+        return jsonify({"error": "All fields are required"}), 400
+
+    try:
+        salary_val = float(salary)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Salary must be a number"}), 400
+
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO employees (name, job_name, email, salary) VALUES (?, ?, ?, ?)",
+            (name, job_name, email, salary_val),
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Employee added successfully"}), 201
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "Email must be unique"}), 400
+
+@app.route("/api/employees/<int:emp_id>", methods=["PUT"])
+def api_edit_employee(emp_id):
+    """API endpoint to update an employee"""
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "No data provided"}), 400
+
+    name = data.get("name", "").strip()
+    job_name = data.get("job_name", "").strip()
+    email = data.get("email", "").strip()
+    salary = data.get("salary", "")
+
+    if not (name and job_name and email and salary):
+        return jsonify({"error": "All fields are required"}), 400
+
+    try:
+        salary_val = float(salary)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Salary must be a number"}), 400
+
+    try:
+        conn = get_db()
+        conn.execute(
+            "UPDATE employees SET name=?, job_name=?, email=?, salary=? WHERE id=?",
+            (name, job_name, email, salary_val, emp_id),
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Employee updated!"})
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "Email must be unique"}), 400
+
+@app.route("/api/employees/<int:emp_id>", methods=["DELETE"])
+def api_delete_employee(emp_id):
+    """API endpoint to delete an employee"""
+    conn = get_db()
+    conn.execute("DELETE FROM employees WHERE id = ?", (emp_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Employee deleted"})
+
 if __name__ == "__main__":
     # host=0.0.0.0 allows access via ngrok or LAN
-    app.run(host="0.0.0.0", port=5000, debug=debug_mode)
+    app.run(host="0.0.0.0", port=5000, debug=True)
