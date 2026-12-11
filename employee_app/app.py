@@ -85,6 +85,7 @@ init_db()
 
 @app.route("/")
 def home():
+    """Home page route"""
     return render_template("index.html")
 
 @app.route("/employees", methods=["GET"])
