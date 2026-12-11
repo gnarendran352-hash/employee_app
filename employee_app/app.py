@@ -37,7 +37,7 @@ def method_not_allowed_error(error):
 
 @app.route("/about")
 def about():
-    """About page with application information"""
+    """About page with application information and links"""
     return render_template("about.html")
 
 @app.route("/sitemap")
