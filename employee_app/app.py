@@ -194,7 +194,7 @@ def delete_employee(emp_id):
 # API endpoints
 @app.route("/api/employees", methods=["GET"])
 def api_list_employees():
-    """API endpoint to list all employees"""
+    """API endpoint to list all employees as JSON"""
     conn = get_db()
     employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
     conn.close()
