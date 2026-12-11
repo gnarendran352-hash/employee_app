@@ -141,6 +141,7 @@ def add_employee():
 
 @app.route("/employees/<int:emp_id>/edit", methods=["GET", "POST"])
 def edit_employee(emp_id):
+    """Edit existing employee details via form submission"""
     conn = get_db()
     employee = conn.execute("SELECT * FROM employees WHERE id = ?", (emp_id,)).fetchone()
 
