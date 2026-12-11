@@ -227,7 +227,7 @@ def api_get_employee(emp_id):
 
 @app.route("/api/employees", methods=["POST"])
 def api_add_employee():
-    """API endpoint to add a new employee"""
+    """API endpoint to add a new employee via JSON"""
     data = request.get_json()
     if not data:
         return jsonify({"error": "No data provided"}), 400
