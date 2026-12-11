@@ -183,6 +183,7 @@ def edit_employee(emp_id):
 
 @app.route("/employees/<int:emp_id>/delete", methods=["POST"])
 def delete_employee(emp_id):
+    """Delete employee record by ID"""
     conn = get_db()
     conn.execute("DELETE FROM employees WHERE id = ?", (emp_id,))
     conn.commit()
