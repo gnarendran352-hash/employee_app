@@ -42,6 +42,7 @@ def about():
 
 @app.route("/sitemap")
 def sitemap():
+    """Sitemap route with all application links"""
     links = [
         url_for('home', _external=True),
         url_for('list_employees', _external=True),
