@@ -19,3 +19,18 @@ class Config:
     # Environment settings
     ENV = 'development'
     DEBUG = True
+
+    # API settings
+    API_TITLE = 'Employee Management API'
+    API_VERSION = '2.0.0'
+
+    # Flask-WTF configuration
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_CHECK_DEFAULT = True
+
+    # Flask debug toolbar configuration
+    DEBUG_TB_INTERCEPT_REDIRECTS = False
+
+    # Environment settings
+    ENV = 'development'
+    DEBUG = True

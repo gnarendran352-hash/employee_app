@@ -37,6 +37,7 @@ def method_not_allowed_error(error):
 
 @app.route("/about")
 def about():
+    """About page with application information"""
     return render_template("about.html")
 
 @app.route("/sitemap")
@@ -86,7 +87,7 @@ init_db()
 def home():
     return render_template("index.html")
 
-@app.route("/employees")
+@app.route("/employees", methods=["GET"])
 def list_employees():
     query = request.args.get("query", "")
     conn = get_db()
@@ -290,6 +291,39 @@ def api_delete_employee(emp_id):
     conn.commit()
     conn.close()
     return jsonify({"message": "Employee deleted"})
+
+@app.route("/api/docs")
+def api_docs():
+    """API documentation page"""
+    docs = {
+        "title": "Employee Management API",
+        "version": "2.0.0",
+        "description": "REST API for managing employees",
+        "endpoints": {
+            "GET /": "Home page",
+            "GET /employees": "List employees with optional search query",
+            "GET /employees/add": "Show add employee form",
+            "POST /employees/add": "Add new employee (form data)",
+            "GET /employees/<int:emp_id>/edit": "Show edit employee form",
+            "PUT /api/employees/<int:emp_id>": "Update employee (JSON)",
+            "DELETE /api/employees/<int:emp_id>": "Delete employee",
+            "GET /api/employees": "List all employees (JSON API)",
+            "GET /api/employees/<int:emp_id>": "Get single employee (JSON API)",
+            "POST /api/employees": "Add employee (JSON API)",
+            "PUT /api/employees/<int:emp_id>": "Update employee (JSON API)",
+            "DELETE /api/employees/<int:emp_id>": "Delete employee (JSON API)",
+        },
+        "example_request": {
+            "method": "POST /api/employees",
+            "body": {
+                "name": "John Doe",
+                "job_name": "Developer",
+                "email": "john@example.com",
+                "salary": 50000
+            }
+        }
+    }
+    return render_template("api_docs.html", docs=docs)
 
 if __name__ == "__main__":
     # host=0.0.0.0 allows access via ngrok or LAN

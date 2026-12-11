@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}API Documentation - Employee App{% endblock %}
+{% block content %}
+  <h1>API Documentation</h1>
+  <p class="lead">REST API for the Employee Management Application</p>
+  
+  <div class="container my-4">
+    <h2>Endpoint Overview</h2>
+    <table class="table table-striped table-bordered">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>GET</td><td>/</td><td>Home page</td></tr>
+        <tr><td>GET</td><td>/employees</td><td>List employees with optional search query</td></tr>
+        <tr><td>GET</td><td>/employees/add</td><td>Show add employee form</td></tr>
+        <tr><td>POST</td><td>/employees/add</td><td>Add new employee (form data)</td></tr>
+        <tr><td>GET</td><td>/employees/<emp_id>/edit</td><td>Show edit employee form</td></tr>
+        <tr><td>PUT</td><td>/api/employees/<emp_id></td><td>Update employee (JSON)</td></tr>
+        <tr><td>DELETE</td><td>/api/employees/<emp_id></td><td>Delete employee</td></tr>
+        <tr><td>GET</td><td>/api/employees</td><td>List all employees (JSON API)</td></tr>
+        <tr><td>GET</td><td>/api/employees/<emp_id></td><td>Get single employee (JSON API)</td></tr>
+        <tr><td>POST</td><td>/api/employees</td><td>Add employee (JSON API)</td></tr>
+        <tr><td>PUT</td><td>/api/employees/<emp_id></td><td>Update employee (JSON API)</td></tr>
+        <tr><td>DELETE</td><td>/api/employees/<emp_id></td><td>Delete employee (JSON API)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="container my-4">
+    <h2>JSON Employee Object</h2>
+    <p>All employee objects in the API follow this structure:</p>
+    <pre><code>{<br>  "id": 1,<br>  "name": "John Doe",<br>  "job_name": "Developer",<br>  "email": "john@example.com",<br>  "salary": 50000<br>}</code></pre>
+  </div>
+
+  <div class="container my-4">
+    <h2>Example API Calls</h2>
+    
+    <h3>Add Employee (POST /api/employees)</h3>
+    <pre><code>curl -X POST /api/employees \\
+     -H "Content-Type: application/json" \\
+     -d '{"name": "John Doe", "job_name": "Developer", "email": "john@example.com", "salary": 50000}'</code></pre>
+    
+    <h3>Get Employee (GET /api/employees/1)</h3>
+    <pre><code>curl -X GET /api/employees/1</code></pre>
+    
+    <h3>Delete Employee (DELETE /api/employees/1)</h3>
+    <pre><code>curl -X DELETE /api/employees/1</code></pre>
+  </div>
+
+  <hr>
+  <p class="text-muted">Last updated: December 2026</p>
+</body>
+</html>
