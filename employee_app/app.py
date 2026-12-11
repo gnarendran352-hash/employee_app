@@ -91,6 +91,7 @@ def home():
 
 @app.route("/employees", methods=["GET"])
 def list_employees():
+    """List employees with optional search query parameter"""
     query = request.args.get("query", "")
     conn = get_db()
     if query:
