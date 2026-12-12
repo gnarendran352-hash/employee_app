@@ -91,7 +91,9 @@ def home():
 
 @app.route("/employees", methods=["GET"])
 def list_employees():
-    """List employees with optional search query parameter"""
+    """List employees with optional search query parameter and pagination"""
+    page = request.args.get("page", 1, type=int)
+    per_page = request.args.get("per_page", 10, type=int)
     query = request.args.get("query", "")
     conn = get_db()
     if query:
@@ -102,7 +104,9 @@ def list_employees():
     else:
         employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template("view_employees.html", employees=employees, query=query)
+    return render_template(
+        "view_employees.html", employees=employees, query=query, page=page, per_page=per_page
+    )
 
 @app.route("/employees/add", methods=["GET", "POST"])
 def add_employee():
