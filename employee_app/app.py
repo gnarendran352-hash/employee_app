@@ -2,7 +2,7 @@
 import os
 import sqlite3
 import time
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, send_file
 from config import Config
 
 # Rate limiting configuration
@@ -296,6 +296,8 @@ def api_get_employee(emp_id):
 @app.route("/api/employees", methods=["POST"])
 def api_add_employee():
     """API endpoint to add a new employee via JSON"""
+    import re
+    
     data = request.get_json()
     if not data:
         return jsonify({"error": "No data provided"}), 400
@@ -307,6 +309,11 @@ def api_add_employee():
 
     if not (name and job_name and email and salary):
         return jsonify({"error": "All fields are required"}), 400
+
+    # Validate email format
+    email_pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    if not re.match(email_pattern, email):
+        return jsonify({"error": "Invalid email format"}), 400
 
     try:
         salary_val = float(salary)
