@@ -325,6 +325,39 @@ def api_add_employee():
     except sqlite3.IntegrityError:
         return jsonify({"error": "Email must be unique"}), 400
 
+
+@app.route("/employees/export", methods=["GET"])
+def export_employees():
+    """Export employees as CSV"""
+    import csv
+    import io
+    
+    query = request.args.get("query", "")
+    conn = get_db()
+    if query:
+        employees = conn.execute(
+            "SELECT * FROM employees WHERE name LIKE ? OR job_name LIKE ? ORDER BY id DESC",
+            (f"%{query}%", f"%{query}%"),
+        ).fetchall()
+    else:
+        employees = conn.execute("SELECT * FROM employees ORDER BY id DESC").fetchall()
+    conn.close()
+    
+    # Generate CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Name", "Job Title", "Email", "Salary"])
+    for emp in employees:
+        writer.writerow([emp["id"], emp["name"], emp["job_name"], emp["email"], emp["salary"]])
+    
+    csv_data = output.getvalue()
+    return send_file(
+        io.BytesIO(csv_data.encode()),
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="employees.csv"
+    )
+
 @app.route("/api/employees/<int:emp_id>", methods=["PUT"])
 def api_edit_employee(emp_id):
     """API endpoint to update an employee"""
