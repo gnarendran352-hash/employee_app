@@ -5,13 +5,62 @@ import time
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 from config import Config
 
+# Rate limiting configuration
+REQUESTS_PER_MINUTE = 60
+REQUESTS_PER_HOUR = 500
+REQUESTS_PER_DAY = 5000
+
+# Simple in-memory rate limiter
+_request_counts = {}
+
+
+def check_rate_limit(client_id):
+    """Check if the client has exceeded rate limits."""
+    now = time.time()
+    
+    if client_id not in _request_counts:
+        _request_counts[client_id] = {
+            'minute': [],
+            'hour': [],
+            'day': []
+        }
+    
+    counts = _request_counts[client_id]
+    
+    # Remove old entries outside the window
+    counts['minute'] = [t for t in counts['minute'] if now - t < 60]
+    counts['hour'] = [t for t in counts['hour'] if now - t < 3600]
+    counts['day'] = [t for t in counts['day'] if now - t < 86400]
+    
+    # Check limits
+    if len(counts['minute']) >= REQUESTS_PER_MINUTE:
+        return False, 'Too many requests per minute'
+    if len(counts['hour']) >= REQUESTS_PER_HOUR:
+        return False, 'Too many requests per hour'
+    if len(counts['day']) >= REQUESTS_PER_DAY:
+        return False, 'Too many requests per day'
+    
+    # Add current request timestamp
+    counts['minute'].append(now)
+    counts['hour'].append(now)
+    counts['day'].append(now)
+    
+    return True, None
+
 app = Flask(__name__)
 app.config.from_object(Config)
 app.secret_key = app.config['SECRET_KEY']
 
-# Request timing middleware
+# Rate limiting and request timing middleware
 @app.before_request
 def before_request():
+    # Check rate limit for API routes
+    if request.path.startswith('/api'):
+        client_id = request.remote_addr or 'unknown'
+        allowed, reason = check_rate_limit(client_id)
+        if not allowed:
+            return jsonify({'error': reason}), 429
+    
     request.start_time = time.time()
 
 @app.after_request
