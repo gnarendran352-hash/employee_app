@@ -395,6 +395,13 @@ def api_docs():
                 "email": "john@example.com",
                 "salary": 50000
             }
+        },
+        "paths": {
+            "/api/employees/{emp_id}": {
+                "get": {"summary": "Get single employee by ID"},
+                "put": {"summary": "Update employee"},
+                "delete": {"summary": "Delete employee"}
+            }
         }
     }
     return render_template("api_docs.html", docs=docs)
