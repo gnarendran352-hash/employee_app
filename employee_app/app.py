@@ -91,14 +91,20 @@ def about():
 
 @app.route("/sitemap")
 def sitemap():
-    """Sitemap route with all application links"""
+    """Sitemap route with all application links and XML sitemap generation"""
     links = [
         url_for('home', _external=True),
         url_for('list_employees', _external=True),
         url_for('about', _external=True),
         url_for('add_employee', _external=True),
     ]
-    return render_template('sitemap.html', links=links)
+    # Generate XML sitemap
+    xml_lines = ['<?xml version="1.0" encoding="UTF-8"?>']
+    xml_lines.append('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
+    for link in links:
+        xml_lines.append(f'<url><loc>{link}</loc></url>')
+    xml_lines.append('</urlset>')
+    return '\n'.join(xml_lines), 200, {'Content-Type': 'application/xml'}
 
 # Flask debug toolbar configuration
 if app.debug:
