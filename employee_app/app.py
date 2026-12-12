@@ -65,9 +65,18 @@ def before_request():
 
 @app.after_request
 def after_request(response):
+    elapsed = 0
     if hasattr(request, 'start_time'):
         elapsed = time.time() - request.start_time
         response.headers['X-Response-Time'] = f"{elapsed:.3f}s"
+    
+    # Log request details
+    if hasattr(request, 'client_ip') and hasattr(request, 'method_path'):
+        status = response.status_code
+        app.logger.info(
+            f'{request.method_path} | IP: {request.client_ip} | Status: {status} | Time: {elapsed:.3f}s'
+        )
+    
     return response
 
 # Error handlers
