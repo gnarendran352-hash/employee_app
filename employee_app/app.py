@@ -401,4 +401,39 @@ def api_docs():
 
 if __name__ == "__main__":
     # host=0.0.0.0 allows access via ngrok or LAN
+    # Add Click database commands
+    from flask.cli import with_appcontext
+    import click
+    
+    @app.cli.command("init-db")
+    @with_appcontext
+    def init_db_command():
+        """Clear existing data and create new tables."""
+        init_db()
+        click.echo('Initialized the database.')
+    
+    @app.cli.command("reset-db")
+    @with_appcontext
+    def reset_db_command():
+        """Reset the database by dropping all tables and recreating."""
+        import sqlite3
+        import os
+        
+        db_path = app.config['DB_PATH']
+        if os.path.exists(db_path):
+            os.remove(db_path)
+            click.echo('Removed existing database.')
+        init_db()
+        click.echo('Database reinitialized.')
+    
+    @app.cli.command("db-status")
+    @with_appcontext
+    def db_status_command():
+        """Check database status and show employee count."""
+        conn = get_db()
+        count = conn.execute("SELECT COUNT(*) FROM employees").fetchone()[0]
+        conn.close()
+        click.echo(f'Database has {count} employees.')
+    
+    # host=0.0.0.0 allows access via ngrok or LAN
     app.run(host="0.0.0.0", port=5000, debug=True)
