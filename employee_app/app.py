@@ -10,6 +10,28 @@ REQUESTS_PER_MINUTE = 60
 REQUESTS_PER_HOUR = 500
 REQUESTS_PER_DAY = 5000
 
+@app.route("/health")
+def health():
+    """Health check endpoint for monitoring and deployment"""
+    conn = get_db()
+    try:
+        conn.execute("SELECT 1")
+        db_status = "healthy"
+        employee_count = conn.execute("SELECT COUNT(*) FROM employees").fetchone()[0]
+    except Exception:
+        db_status = "unhealthy"
+        employee_count = 0
+    finally:
+        conn.close()
+    
+    status_code = 200 if db_status == "healthy" else 503
+    return jsonify({
+        "status": db_status,
+        "database": db_status,
+        "employees": employee_count,
+        "timestamp": time.time()
+    }), status_code
+
 # Simple in-memory rate limiter
 _request_counts = {}
 
